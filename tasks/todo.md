@@ -143,11 +143,13 @@
 原因: 日本語 Web フォント 384ファイル/5.1MB(ページ総量の92%)+ primary のコントラスト不足。
 
 対応(ユーザー承認済み、PR #16・#17):
+
 - 本文をシステムフォント化(Zen Kaku 除去、見出しの Zen Maru は維持)
 - Zen Maru の preload: false(next/font が日本語フォントの全120スライスを強制 preload していた)
 - primary を oklch(0.55 0.17 38) に暗め調整 + ヒーローバッジ背景を bg-primary/5 に(WCAG AA 達成)
 
 結果(本番・改善後):
+
 |               | モバイル                            | デスクトップ    |
 | ------------- | ----------------------------------- | --------------- |
 | Performance   | 62 → **69**                         | 75 → **99**     |
@@ -157,6 +159,7 @@
 | フォント      | 384files/5.1MB → **12files/150KiB** | 同              |
 
 残る差分(モバイル 69→90 の壁)と判断:
+
 - render-blocking CSS 46KiB(Tailwind チャンク、Next の枠組み上インライン化困難)/ gtag 161KiB(計測に必要)/ h1 の animate-rise 演出分の描画遅延
 - いずれも費用対効果が低くブランド・計測とのトレードオフのため、ここで打ち止め。実ユーザー計測(Search Console の Core Web Vitals)で監視に移行
 
@@ -335,12 +338,12 @@ reviewer subagent(新規コンテキスト)による Phase 1 レビュー: **承
 ### レビュー指摘への対応(harden/actions-and-ratelimit ブランチで実施済み)
 
 - [x] **M1(締切 TOCTOU)対応**: `submitAnswer`/`updateAnswer` のトランザクション内で
-  `SELECT ... FOR UPDATE` によりイベント行をロックして `status` を再確認。締切と競合しても締切後回答が通らない。
+      `SELECT ... FOR UPDATE` によりイベント行をロックして `status` を再確認。締切と競合しても締切後回答が通らない。
 - [x] **M2(DB 例外の throw)対応**: 全 Server Action の DB 操作を try/catch で包み、例外時は `{ ok:false, error }` を返す。
-  未処理 rejection を防止。
+      未処理 rejection を防止。
 - [x] **レート制限**: `@upstash/ratelimit` + `@upstash/redis` を導入(`src/lib/rate-limit.ts`)。
-  createEvent(5回/10分)・submitAnswer/updateAnswer(30回/10分)に IP ベース制限。
-  Upstash 未設定時は素通り(ローカル/CI を壊さない)。本番は `UPSTASH_REDIS_REST_URL` / `_TOKEN` を設定。
+      createEvent(5回/10分)・submitAnswer/updateAnswer(30回/10分)に IP ベース制限。
+      Upstash 未設定時は素通り(ローカル/CI を壊さない)。本番は `UPSTASH_REDIS_REST_URL` / `_TOKEN` を設定。
 
 ### 完了条件の証拠
 
