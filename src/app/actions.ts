@@ -33,8 +33,7 @@ import {
 } from "@/lib/token";
 
 export type ActionResult<T = null> =
-  | { ok: true; data: T }
-  | { ok: false; error: string };
+  { ok: true; data: T } | { ok: false; error: string };
 
 export interface OwnAnswer {
   name: string;
